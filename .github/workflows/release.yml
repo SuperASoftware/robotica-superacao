@@ -1,1 +1,71 @@
+# Publica uma nova versão sozinho, igual ao Harry Downloads:
+# mudou "version" no package.json e enviou para a main → o GitHub testa,
+# gera o instalador do Windows e cria a release vX.Y.Z.
+# Os apps instalados conferem as releases a cada 3 horas e se atualizam.
 
+name: Publicar nova versão
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publicar
+  cancel-in-progress: false
+
+jobs:
+  conferir:
+    name: Testar e conferir a versão
+    runs-on: ubuntu-latest
+    outputs:
+      versao: ${{ steps.versao.outputs.versao }}
+      nova: ${{ steps.versao.outputs.nova }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Testes
+        run: node --test "test/*.test.js"
+      - name: Novidades preenchidas
+        run: node ferramentas/notas.js
+      - id: versao
+        name: Essa versão já foi publicada?
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSAO=$(node -p "require('./package.json').version")
+          echo "versao=$VERSAO" >> "$GITHUB_OUTPUT"
+          if gh release view "v$VERSAO" > /dev/null 2>&1; then
+            echo "nova=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::A versão v$VERSAO já existe. Para publicar, aumente \"version\" no package.json."
+          else
+            echo "nova=true" >> "$GITHUB_OUTPUT"
+            echo "::notice::Publicando a versão v$VERSAO."
+          fi
+
+  publicar:
+    name: Gerar instalador e publicar v${{ needs.conferir.outputs.versao }}
+    needs: conferir
+    if: needs.conferir.outputs.nova == 'true'
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - run: node ferramentas/icone.js
+      - run: node ferramentas/notas.js
+      - name: Gerar instalador e publicar a release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        # O dono e o nome do repositório vêm do próprio GitHub, então não precisa editar o package.json.
+        run: >-
+          npx electron-builder --win --publish always
+          "-c.publish.owner=${{ github.repository_owner }}"
+          "-c.publish.repo=${{ github.event.repository.name }}"
