@@ -1,0 +1,8 @@
+node_modules/
+saida/
+build/release-notes.md
+build/icon.png
+renderer/imagens/icone.png
+*.log
+.DS_Store
+Thumbs.db
