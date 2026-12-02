@@ -1,0 +1,58 @@
+{
+  "name": "superacao-robotica",
+  "productName": "Superação Robótica",
+  "version": "1.0.0",
+  "description": "Tarefas e diário de bordo da equipe de robótica Superação",
+  "main": "main/main.js",
+  "author": "Equipe Superação",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test \"test/*.test.js\"",
+    "notas": "node ferramentas/notas.js",
+    "icone": "node ferramentas/icone.js",
+    "dist": "node ferramentas/icone.js && node ferramentas/notas.js && electron-builder --win --publish never"
+  },
+  "dependencies": {
+    "electron-updater": "^6.6.0"
+  },
+  "devDependencies": {
+    "electron": "^45.0.0",
+    "electron-builder": "^26.0.0",
+    "sharp": "^0.34.0"
+  },
+  "build": {
+    "appId": "br.equipe.superacao.robotica",
+    "productName": "Superação Robótica",
+    "artifactName": "Superacao-Robotica-Instalador-${version}.${ext}",
+    "directories": {
+      "buildResources": "build",
+      "output": "saida"
+    },
+    "files": [
+      "main/**",
+      "renderer/**",
+      "novidades.json",
+      "package.json"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "shortcutName": "Superação Robótica"
+    },
+    "releaseInfo": {
+      "releaseNotesFile": "build/release-notes.md"
+    },
+    "publish": {
+      "provider": "github",
+      "owner": "SEU-USUARIO-NO-GITHUB",
+      "repo": "superacao-robotica",
+      "releaseType": "release"
+    }
+  }
+}

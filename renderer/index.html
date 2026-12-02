@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-tema="escuro">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; img-src 'self' file: data:; style-src 'self' 'unsafe-inline'; script-src 'self'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Superação Robótica</title>
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+  <div class="app">
+    <aside class="lateral">
+      <div class="marca">
+        <img class="marca-logo" src="imagens/logo.svg" alt="">
+        <div>
+          <div class="marca-nome" id="marca-nome">Superação</div>
+          <div class="marca-sub" id="marca-sub">Equipe de robótica</div>
+        </div>
+      </div>
+      <nav class="menu" id="menu"></nav>
+      <div class="lateral-rodape">
+        <button class="usuario" id="usuario-atual" data-acao="ir" data-tela="configuracoes"></button>
+        <div class="versao" id="versao"></div>
+      </div>
+    </aside>
+    <main class="principal">
+      <header class="topo">
+        <h1 id="titulo-tela"></h1>
+        <div class="topo-acoes" id="topo-acoes"></div>
+      </header>
+      <div id="faixa-atualizacao"></div>
+      <section class="tela" id="tela"></section>
+    </main>
+  </div>
+  <div id="camada-modal"></div>
+  <div id="avisos" role="status" aria-live="polite"></div>
+
+  <script src="js/previa.js"></script>
+  <script src="js/util.js"></script>
+  <script src="js/icones.js"></script>
+  <script src="js/componentes.js"></script>
+  <script src="js/estado.js"></script>
+  <script src="js/telas/painel.js"></script>
+  <script src="js/telas/tarefas.js"></script>
+  <script src="js/telas/diario.js"></script>
+  <script src="js/telas/equipe.js"></script>
+  <script src="js/telas/configuracoes.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+{
+  "1.0.0": [
+    "Primeira versão do app da equipe Superação.",
+    "Quadro de tarefas com responsáveis, prazos, checklist e distribuição automática por área.",
+    "Diário de bordo numerado, com fotos, participantes e exportação em PDF.",
+    "Dados numa pasta compartilhada (Google Drive, OneDrive ou Dropbox) para a equipe toda.",
+    "Atualização automática pelo GitHub a cada 3 horas."
+  ]
+}
