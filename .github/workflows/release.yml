@@ -40,7 +40,8 @@ jobs:
         run: |
           VERSAO=$(node -p "require('./package.json').version")
           echo "versao=$VERSAO" >> "$GITHUB_OUTPUT"
-          if gh release view "v$VERSAO" > /dev/null 2>&1; then
+          RASCUNHO=$(gh release view "v$VERSAO" --json isDraft -q .isDraft 2>/dev/null || echo "nao-existe")
+          if [ "$RASCUNHO" = "false" ]; then
             echo "nova=false" >> "$GITHUB_OUTPUT"
             echo "::notice::A versão v$VERSAO já existe. Para publicar, aumente \"version\" no package.json."
           else
@@ -61,7 +62,17 @@ jobs:
       - run: npm install
       - run: node ferramentas/icone.js
       - run: node ferramentas/notas.js
-      - name: Gerar instalador e publicar a release
+      - name: Criar a versão como rascunho
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          VERSAO=$(node -p "require('./package.json').version")
+          # Se uma tentativa anterior deixou um rascunho pela metade, começa do zero.
+          gh release delete "v$VERSAO" --yes --cleanup-tag 2>/dev/null || true
+          gh release create "v$VERSAO" --draft --title "v$VERSAO" \
+            --notes-file build/release-notes.md --target "$GITHUB_SHA"
+      - name: Gerar instalador e enviar para a versão
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         # O dono e o nome do repositório vêm do próprio GitHub, então não precisa editar o package.json.
@@ -69,3 +80,11 @@ jobs:
           npx electron-builder --win --publish always
           "-c.publish.owner=${{ github.repository_owner }}"
           "-c.publish.repo=${{ github.event.repository.name }}"
+          "-c.publish.releaseType=draft"
+      - name: Publicar a versão
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          VERSAO=$(node -p "require('./package.json').version")
+          gh release edit "v$VERSAO" --draft=false --latest
